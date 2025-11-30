@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/Y9pxcgTv/images-removebg-preview.png">
+    <title>A.R.I.S.E - Intelligent Recruitment</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#FF6B00', dark: '#CC5500' },
+                        dark: { bg: '#0F1117', card: '#1E212B', border: '#2D3240' }
+                    },
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <script>
+        // Check localStorage immediately
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        /* Animations */
+        .fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #FF6B00; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+        /* --- ANIMATION STEPPER STYLES --- */
+        
+        /* Base Icon (Pending State) */
+        .proc-step .proc-icon {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background-color: white; 
+            border: 4px solid #e5e7eb; /* Grey Ring */
+            color: #9ca3af; 
+            z-index: 20;
+            position: relative;
+        }
+        .dark .proc-step .proc-icon {
+            background-color: #1E212B; 
+            border-color: #374151;
+        }
+
+        /* Active State (Orange Ring) */
+        .proc-step.active .proc-icon {
+            background-color: white !important;
+            border-color: #FF6B00 !important;
+            color: #FF6B00 !important;
+            transform: scale(1.25);
+            box-shadow: 0 0 0 5px rgba(255, 107, 0, 0.1);
+        }
+        .dark .proc-step.active .proc-icon {
+             background-color: #1E212B !important;
+        }
+        .proc-step.active .proc-icon i,
+        .proc-step.active .proc-icon svg {
+             color: #FF6B00 !important;
+             stroke: #FF6B00 !important;
+        }
+        .proc-step.active .proc-label {
+            color: #FF6B00 !important;
+            font-weight: 800;
+        }
+        .proc-step.active .proc-spinner {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Completed State (Green Fill) */
+        .proc-step.completed .proc-icon {
+            background-color: #10B981 !important;
+            border-color: #10B981 !important;
+            color: white !important;
+            transform: scale(1.0);
+        }
+        .proc-step.completed .proc-icon i,
+        .proc-step.completed .proc-icon svg {
+             color: white !important;
+             stroke: white !important;
+        }
+        .proc-step.completed .proc-label {
+            color: #10B981 !important;
+            font-weight: 700;
+        }
+        .proc-step.completed .proc-spinner { opacity: 0; }
+
+        /* NEW: Utility to hide scrollbar for swipeable tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-dark-bg dark:text-gray-100 transition-colors duration-300 min-h-screen flex flex-col font-sans">
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="fixed top-5 right-5 z-50 space-y-2">
+        {% for category, message in messages %}
+          <div class="p-4 rounded-xl shadow-lg text-white text-sm font-bold flex items-center gap-3 {{ 'bg-red-600' if category == 'error' else 'bg-green-600' }} fade-in-up">
+            {{ message }}
+          </div>
+        {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+{% if request.endpoint != 'login' %}
+<nav class="sticky top-0 z-40 bg-white/80 dark:bg-dark-card/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+        
+        <div class="flex items-center gap-4">
+<a href="/" class="flex items-center gap-3 group">
+<img src="https://i.postimg.cc/Dwrs20rL/introlligent-logo.png" 
+     alt="Introlligent" 
+     class="h-12 w-auto object-contain transition-all p-1 rounded-lg bg-gray-900 shadow-sm">
+    <span class="font-bold text-xl tracking-tight group-hover:text-primary transition-colors hidden">Introlligent</span>
+</a>
+            
+            <div class="hidden md:flex items-center gap-8 ml-4" id="nav-links"></div>
+        </div>
+        
+        <div class="flex items-center gap-3">
+            <button onclick="toggleTheme()" class="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition">
+                <i data-lucide="moon" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="h-6 w-px bg-gray-200 dark:bg-gray-700 hidden md:block"></div>
+            
+            <div class="flex items-center gap-3">
+                <div class="text-right hidden sm:block">
+                    <p class="text-sm font-bold leading-none">{{ session.get('username') }}</p>
+                    <p class="text-[10px] text-gray-500 uppercase">{{ session.get('user_role') }}</p>
+                </div>
+                <a href="{{ url_for('logout') }}" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </a>
+                
+                <button onclick="document.getElementById('mobile-menu').classList.toggle('hidden')" class="md:hidden p-2 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden md:hidden border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-card px-4 py-4 space-y-3 animate-fade-in">
+        </div>
+</nav>
+{% endif %}
+
+    <main class="flex-grow container mx-auto px-4 py-8 relative">
+        {% block content %}{% endblock %}
+    </main>
+
+    {% if request.endpoint != 'login' %}
+    <div class="fixed bottom-6 right-6 z-50 flex flex-col items-end pointer-events-none">
+        <div class="pointer-events-auto flex flex-col items-end">
+            <div id="chat-window" class="hidden mb-4 w-[90vw] md:w-96 bg-white dark:bg-dark-card rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden flex flex-col h-[500px] fade-in-up">
+                <div class="bg-gray-900 dark:bg-black p-4 flex justify-between items-center text-white">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="bot" class="text-primary"></i>
+                        <span class="font-bold text-sm">A.R.I.S.E Assistant</span>
+                    </div>
+                    <button onclick="toggleChat()"><i data-lucide="x" class="w-4 h-4"></i></button>
+                </div>
+                <div id="chat-messages" class="flex-grow overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-dark-bg/50">
+                    <div class="flex justify-start">
+                        <div class="bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 p-3 rounded-2xl rounded-bl-none text-sm max-w-[85%] shadow-sm">
+                            Hello! I can help you fetch resumes from Gmail, analyze candidates, or answer HR questions.
+                        </div>
+                    </div>
+                </div>
+                <div class="p-3 bg-white dark:bg-dark-card border-t border-gray-200 dark:border-gray-700">
+                    <div class="flex gap-2">
+                        <input type="text" id="chat-input" placeholder="Type message..." class="flex-grow bg-gray-100 dark:bg-dark-bg px-4 py-2 rounded-full text-sm outline-none focus:ring-2 focus:ring-primary" onkeydown="handleChatKey(event)">
+                        <button onclick="sendMessage()" class="bg-primary text-white p-2 rounded-full"><i data-lucide="send" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="group flex items-center justify-center bg-gray-900 dark:bg-white text-white dark:text-black w-14 h-14 rounded-full shadow-xl hover:scale-110 transition-all">
+                <i data-lucide="message-circle" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+    {% endif %}
+
+    <script>
+        const USER_ROLE = "{{ session.get('user_role', 'guest') }}";
+        function toggleChat() { document.getElementById('chat-window').classList.toggle('hidden'); }
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const msg = input.value;
+            if(!msg) return;
+            const box = document.getElementById('chat-messages');
+            box.innerHTML += `<div class="flex justify-end"><div class="bg-primary text-white p-3 rounded-2xl rounded-br-none text-sm max-w-[85%]">${msg}</div></div>`;
+            input.value = ''; box.scrollTop = box.scrollHeight;
+            try {
+                const res = await fetch('/chat', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({message:msg})});
+                const data = await res.json();
+                box.innerHTML += `<div class="flex justify-start"><div class="bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 p-3 rounded-2xl rounded-bl-none text-sm max-w-[85%] shadow-sm">${data.response.replace(/\n/g, '<br>')}</div></div>`;
+                box.scrollTop = box.scrollHeight;
+            } catch(e) { console.error(e); }
+        }
+        function handleChatKey(e) { if(e.key === 'Enter') sendMessage(); }
+    </script>
+    
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>lucide.createIcons();</script>
+    
+    <script>
+        function toggleTheme() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+            }
+        }
+    </script>
+
+    <div id="processing-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm transition-opacity duration-300 opacity-0">
+        <div class="bg-white dark:bg-dark-card w-full max-w-2xl p-10 rounded-3xl shadow-2xl relative overflow-hidden border border-gray-200 dark:border-gray-700 transform scale-95 transition-transform duration-300" id="processing-content">
+            
+            <div class="absolute inset-0 opacity-5 pointer-events-none" 
+                 style="background-image: radial-gradient(#6b7280 1px, transparent 1px); background-size: 24px 24px;">
+            </div>
+
+            <div class="relative z-10 flex flex-col items-center w-full">
+                <h3 id="proc-status-text" class="text-2xl font-bold text-gray-900 dark:text-white mb-10 text-center animate-pulse">
+                    Initializing...
+                </h3>
+
+                <div class="relative w-full px-4">
+                    <div class="absolute top-[21px] left-4 right-4 h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full z-0"></div>
+                    
+                    <div id="proc-line" 
+                         class="absolute top-[21px] left-4 h-1.5 bg-gradient-to-r from-blue-500 via-purple-500 to-orange-500 rounded-full transition-all duration-700 ease-out z-10" 
+                         style="width: 0%">
+                    </div>
+
+                    <div class="relative flex justify-between w-full z-20">
+                        
+                        <div class="proc-step flex flex-col items-center gap-3 relative group" data-step="uploading">
+                            <div class="proc-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm">
+                                <i data-lucide="upload-cloud" class="w-5 h-5 transition-colors duration-300"></i>
+                            </div>
+                            <span class="proc-label text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors duration-300">Start</span>
+                            <div class="proc-spinner absolute -bottom-6 opacity-0 transition-opacity duration-300 flex items-center gap-1 text-[10px] text-primary font-bold">
+                                <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Working
+                            </div>
+                        </div>
+
+                        <div class="proc-step flex flex-col items-center gap-3 relative group" data-step="processing">
+                            <div class="proc-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm">
+                                <i data-lucide="file-text" class="w-5 h-5 transition-colors duration-300"></i>
+                            </div>
+                            <span class="proc-label text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors duration-300">Extracting</span>
+                            <div class="proc-spinner absolute -bottom-6 opacity-0 transition-opacity duration-300 flex items-center gap-1 text-[10px] text-primary font-bold">
+                                <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Working
+                            </div>
+                        </div>
+
+                        <div class="proc-step flex flex-col items-center gap-3 relative group" data-step="analyzing">
+                            <div class="proc-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm">
+                                <i data-lucide="cpu" class="w-5 h-5 transition-colors duration-300"></i>
+                            </div>
+                            <span class="proc-label text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors duration-300">AI Analysis</span>
+                            <div class="proc-spinner absolute -bottom-6 opacity-0 transition-opacity duration-300 flex items-center gap-1 text-[10px] text-primary font-bold">
+                                <i data-lucide="loader-2" class="w-3 h-3 animate-spin"></i> Working
+                            </div>
+                        </div>
+
+                        <div class="proc-step flex flex-col items-center gap-3 relative group" data-step="complete">
+                            <div class="proc-icon w-12 h-12 rounded-full flex items-center justify-center shadow-sm">
+                                <i data-lucide="check-circle-2" class="w-5 h-5 transition-colors duration-300"></i>
+                            </div>
+                            <span class="proc-label text-xs font-bold uppercase tracking-wider text-gray-400 transition-colors duration-300">Finished</span>
+                        </div>
+                        
+                    </div>
+                </div>
+                </div>
+        </div>
+    </div>
+
+</body>
+</html>

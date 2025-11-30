@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head><title>Success</title></head>
+<body style="background:#0F1117; color:white; display:flex; justify-content:center; align-items:center; height:100vh; font-family:sans-serif;">
+    <div style="text-align:center;">
+        <h2 style="color:#22c55e;">Authentication Successful!</h2>
+        <p>You can close this window now.</p>
+    </div>
+    <script>
+        if (window.opener) { window.opener.postMessage('auth_success', '*'); window.close(); } 
+        else { window.location.href = '/'; }
+    </script>
+</body>
+</html>

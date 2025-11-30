@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div id="view-landing" class="view-section space-y-20 pb-20">
+    <section class="text-center pt-16 max-w-4xl mx-auto space-y-8 fade-in-up">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-orange-100 dark:bg-orange-900/30 text-primary text-xs font-bold uppercase tracking-wide">
+            <span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span> Engine v2.0 Live
+        </div>
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight text-gray-900 dark:text-white leading-tight">
+            Recruitment, <br /><span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-red-600">Automated.</span>
+        </h1>
+        <p class="text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
+            AI-powered resume screening, Gmail integration, and automated candidate scoring using Supabase & Groq.
+        </p>
+<div class="flex flex-col sm:flex-row justify-center gap-4 px-4">
+    <button onclick="router.navigate('projects')" class="bg-gray-900 dark:bg-white text-white dark:text-black px-8 py-4 rounded-xl font-bold hover:scale-105 transition-transform flex items-center justify-center gap-2">
+        View Projects <i data-lucide="arrow-right" class="w-4 h-4"></i>
+    </button>
+    <div class="flex flex-col sm:flex-row gap-2">
+        <button onclick="router.navigate('upload')" class="bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 px-6 py-4 rounded-xl font-bold hover:border-primary transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="upload-cloud" class="w-4 h-4"></i> Upload
+        </button>
+        <button onclick="router.navigate('gmail')" class="bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 px-6 py-4 rounded-xl font-bold hover:text-red-500 transition-colors flex items-center justify-center gap-2">
+            <i data-lucide="mail" class="w-4 h-4"></i> Gmail
+        </button>
+    </div>
+</div>
+    </section>
+</div>
+
+<div id="view-projects" class="view-section hidden max-w-6xl mx-auto">
+<div class="flex flex-col md:flex-row justify-between items-center mb-10 gap-4">
+    <div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white">Pipelines</h2>
+        <p class="text-gray-500">Manage your recruitment campaigns.</p>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+        <div class="relative flex-1 w-full md:w-64">
+            <i data-lucide="search" class="absolute left-3 top-3 w-5 h-5 text-gray-400"></i>
+            <input type="text" 
+                   id="project-search-input" 
+                   onkeyup="filterProjects(this.value)" 
+                   placeholder="Search projects..." 
+                   class="w-full pl-10 pr-4 py-2.5 bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary outline-none transition-all dark:text-white shadow-sm">
+        </div>
+
+        <button onclick="toggleModal('project-modal')" class="w-full sm:w-auto bg-primary hover:bg-primary-dark text-white px-5 py-2.5 rounded-xl font-bold shadow-lg flex items-center justify-center gap-2 transition-all whitespace-nowrap">
+            <i data-lucide="plus" class="w-5 h-5"></i> New Project
+        </button>
+    </div>
+</div>
+    <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</div>
+
+<div id="view-project-detail" class="view-section hidden max-w-7xl mx-auto pb-20">
+    <div class="flex items-center gap-4 mb-8">
+        <button onclick="router.back()" class="p-2 border rounded-lg hover:bg-gray-100 dark:hover:bg-dark-card dark:border-gray-700"><i data-lucide="arrow-left"></i></button>
+        <div>
+            <h1 id="detail-title" class="text-3xl font-bold text-gray-900 dark:text-white">Loading...</h1>
+            <p id="detail-subtitle" class="text-gray-500">Candidate Evaluation Report</p>
+        </div>
+        <button onclick="router.openUploadForProject()" class="ml-auto bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2">
+            <i data-lucide="upload" class="w-4 h-4"></i> Add Resumes
+        </button>
+    </div>
+    
+<div class="bg-white dark:bg-dark-card p-4 rounded-xl border border-gray-200 dark:border-gray-700 mb-8 flex flex-col md:flex-row gap-4 items-start md:items-center shadow-sm">
+    
+    <div id="selection-actions" class="hidden flex w-full md:w-auto gap-2 items-center">
+        <button id="btn-delete-selected" onclick="deleteSelectedCandidates()" class="bg-red-50 text-red-600 border border-red-200 hover:bg-red-100 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all">
+            <i data-lucide="trash-2" class="w-4 h-4"></i> Delete (<span id="delete-count">0</span>)
+        </button>
+        
+        <button id="btn-compare-selected" onclick="compareSelectedCandidates()" class="hidden bg-blue-50 text-blue-600 border border-blue-200 hover:bg-blue-100 px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2 transition-all">
+            <i data-lucide="scale" class="w-4 h-4"></i> Compare
+        </button>
+        
+        <div class="h-6 w-px bg-gray-200 dark:bg-gray-700 mx-2 hidden md:block"></div>
+    </div>
+
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto md:ml-auto">
+        <span class="font-bold text-sm uppercase text-gray-400 hidden sm:inline"><i data-lucide="scale" class="inline w-4 h-4 mr-1"></i> Quick Compare:</span>
+        
+        <select id="compare-select-1" class="bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm w-full sm:w-[150px]"></select>
+        <span class="text-gray-400 font-bold text-center">VS</span>
+        <select id="compare-select-2" class="bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-gray-700 rounded-lg px-3 py-2 text-sm w-full sm:w-[150px]"></select>
+        
+        <button onclick="compareCandidates()" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md w-full sm:w-auto">Run</button>
+    </div>
+</div>
+    <div id="candidates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+</div>
+
+<div id="view-upload" class="view-section hidden max-w-5xl mx-auto">
+    <div class="flex items-center gap-4 mb-8">
+        <button onclick="router.back()" class="p-2 border rounded-lg dark:border-gray-700"><i data-lucide="arrow-left"></i></button>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">Upload Resumes</h1>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div class="bg-white dark:bg-dark-card p-6 rounded-2xl border border-gray-200 dark:border-gray-700 h-fit shadow-sm">
+            
+            <div class="mb-6">
+                <label class="block font-bold mb-2 text-gray-700 dark:text-gray-300">Target Project (Optional)</label>
+                <div class="relative">
+                    <select id="upload-project-select" class="w-full bg-gray-50 dark:bg-dark-bg p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm focus:ring-2 focus:ring-primary outline-none transition-all dark:text-white appearance-none cursor-pointer">
+                        <option value="">(None) - Analyze Only</option>
+                        </select>
+                    <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block font-bold mb-2 text-gray-700 dark:text-gray-300">Job Title</label>
+                <div class="flex gap-2">
+                    <input type="text" id="job-title-input" 
+                           class="flex-1 bg-gray-50 dark:bg-dark-bg p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm focus:ring-2 focus:ring-primary outline-none transition-all dark:text-white" 
+                           placeholder="e.g. Senior Python Developer">
+                    
+                    <button onclick="autoGenerateJD()" 
+                            class="bg-orange-50 hover:bg-orange-100 dark:bg-primary/10 dark:hover:bg-primary/20 text-primary px-4 rounded-xl text-sm font-bold transition-colors flex items-center gap-2 whitespace-nowrap">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Generate
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative">
+                <label class="block font-bold mb-2 text-gray-700 dark:text-gray-300">Job Description (JD)</label>
+                <textarea id="upload-jd" rows="12" 
+                          class="w-full bg-gray-50 dark:bg-dark-bg p-4 rounded-xl border border-gray-200 dark:border-gray-700 text-sm focus:ring-2 focus:ring-primary outline-none transition-all dark:text-white resize-none" 
+                          placeholder="Paste the job description here..."></textarea>
+            </div>
+        </div>
+        
+        <div class="space-y-6">
+            <div id="drop-zone" class="border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-2xl p-12 flex flex-col items-center justify-center text-center hover:border-primary hover:bg-primary/5 cursor-pointer transition-all bg-white dark:bg-dark-card h-full max-h-[400px]">
+                <div class="w-16 h-16 bg-gray-100 dark:bg-dark-bg rounded-full flex items-center justify-center mb-4 text-primary"><i data-lucide="upload-cloud" class="w-8 h-8"></i></div>
+                <h3 class="font-bold text-lg text-gray-900 dark:text-white">Drag & Drop PDFs</h3>
+                <p class="text-gray-500 text-sm mt-1">or click to browse files</p>
+                <input type="file" id="file-input" multiple accept=".pdf" class="hidden">
+            </div>
+            
+            <div id="file-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+            
+            <button onclick="startUpload()" id="btn-upload" class="w-full bg-primary hover:bg-primary-dark text-white py-4 rounded-xl font-bold shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                Start AI Analysis
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="view-gmail" class="view-section hidden max-w-4xl mx-auto text-center pt-10">
+    <div class="bg-white dark:bg-dark-card p-10 rounded-2xl shadow-xl border border-gray-200 dark:border-gray-700">
+        <div class="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i data-lucide="mail" class="w-8 h-8"></i>
+        </div>
+        <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-4">Fetch from Gmail</h2>
+        
+        <div id="gmail-step-1" class="transition-all">
+            <p class="text-gray-500 mb-8 max-w-lg mx-auto">Connect your account to scan for resumes.</p>
+            <div class="max-w-md mx-auto text-left space-y-6">
+                <div>
+                    <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Job Role / Search Query</label>
+                    <input type="text" id="gmail-role" class="w-full px-4 py-3 bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary outline-none dark:text-white" placeholder="e.g. Data Scientist">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold mb-2 text-gray-700 dark:text-gray-300">Look Back Period</label>
+                    <select id="gmail-days" class="w-full px-4 py-3 bg-gray-50 dark:bg-dark-bg border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-primary outline-none dark:text-white">
+                        <option value="7" selected>Last 7 Days</option>
+                        <option value="14">Last 14 Days</option>
+                        <option value="30">Last Month</option>
+                    </select>
+                </div>
+                <button onclick="startGmailAuth()" id="btn-gmail-auth" class="w-full bg-gray-900 dark:bg-white text-white dark:text-black py-4 rounded-xl font-bold flex items-center justify-center gap-2 hover:opacity-90 shadow-lg transition-transform hover:scale-[1.02]">
+                    <i data-lucide="key" class="w-4 h-4"></i> Authenticate & Scan
+                </button>
+            </div>
+        </div>
+
+        <div id="gmail-step-2" class="hidden text-left max-w-2xl mx-auto animate-fade-in">
+            <div class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 p-4 rounded-xl mb-6 flex items-center gap-3">
+                <i data-lucide="check-circle" class="text-green-600 dark:text-green-400"></i>
+                <p class="text-green-800 dark:text-green-300 font-medium">
+                    Found <span id="gmail-count" class="font-bold text-xl">0</span> potential resumes matching your query.
+                </p>
+            </div>
+
+            <div class="space-y-6">
+                <div>
+                    <label class="block font-bold mb-2 text-gray-700 dark:text-gray-300">Select Target Project</label>
+                    <div class="relative">
+                        <select id="gmail-project-select" class="w-full bg-gray-50 dark:bg-dark-bg p-3 rounded-xl border border-gray-200 dark:border-gray-700 text-sm focus:ring-2 focus:ring-primary outline-none dark:text-white appearance-none cursor-pointer">
+                            <option value="">(New Project)</option>
+                        </select>
+                        <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-gray-500">
+                            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-end mb-2">
+                        <label class="block font-bold text-gray-700 dark:text-gray-300">Job Description (For Analysis)</label>
+                        <button onclick="autoGenerateGmailJD()" 
+                                class="bg-orange-50 hover:bg-orange-100 dark:bg-primary/10 dark:hover:bg-primary/20 text-primary px-3 py-1.5 rounded-lg text-xs font-bold transition-colors flex items-center gap-2 shadow-sm border border-orange-100 dark:border-orange-900/30">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i> Auto-Generate
+                        </button>
+                    </div>
+                    <textarea id="gmail-jd" rows="6" 
+                            class="w-full bg-gray-50 dark:bg-dark-bg p-4 rounded-xl border border-gray-200 dark:border-gray-700 text-sm focus:ring-2 focus:ring-primary outline-none transition-all dark:text-white resize-none" 
+                            placeholder="Paste the JD here, or click Auto-Generate to create one based on your search query..."></textarea>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="resetGmailView()" class="px-6 py-3 border border-gray-300 dark:border-gray-600 rounded-xl font-bold text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-dark-bg">
+                        Cancel
+                    </button>
+                    <button onclick="processGmailResumes()" id="btn-gmail-analyze" class="flex-1 bg-primary hover:bg-primary-dark text-white py-3 rounded-xl font-bold shadow-lg transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i> Start Analysis
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="project-modal" class="fixed inset-0 bg-black/50 z-50 hidden flex items-center justify-center backdrop-blur-sm">
+    <div class="bg-white dark:bg-dark-card p-6 rounded-2xl w-full max-w-md shadow-2xl border border-gray-200 dark:border-gray-700">
+        <h3 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">Create Project</h3>
+        <input type="text" id="new-project-title" class="w-full p-3 bg-gray-50 dark:bg-dark-bg rounded-xl border border-gray-200 dark:border-gray-700 mb-4 outline-none focus:ring-2 focus:ring-primary" placeholder="Project Name (e.g. Senior DevOps)">
+        <div class="flex justify-end gap-2">
+            <button onclick="toggleModal('project-modal')" class="px-4 py-2 text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg">Cancel</button>
+            <button onclick="createProject()" class="px-6 py-2 bg-primary text-white rounded-lg font-bold shadow-md">Create</button>
+        </div>
+    </div>
+</div>
+
+<div id="candidate-modal" class="fixed inset-0 bg-black/60 z-[70] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+<div class="bg-white dark:bg-dark-card w-full max-w-6xl h-full md:h-[90vh] rounded-none md:rounded-2xl shadow-2xl flex flex-col overflow-hidden animate-slide-up border border-gray-200 dark:border-gray-700">
+    
+    <div class="p-4 md:p-6 border-b border-gray-200 dark:border-gray-700 flex flex-col md:flex-row justify-between items-start md:items-center bg-gray-50 dark:bg-dark-bg gap-4">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 md:w-16 md:h-16 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xl md:text-2xl font-bold text-gray-600 dark:text-gray-300">
+                <span id="modal-initials">UN</span>
+            </div>
+            <div class="overflow-hidden">
+                <h2 id="modal-name" class="text-xl md:text-2xl font-bold text-gray-900 dark:text-white mb-1 truncate">Unknown Candidate</h2>
+                <p id="modal-email" class="text-xs md:text-sm text-gray-500 font-medium truncate"></p>
+            </div>
+        </div>
+        
+        <div class="flex flex-wrap gap-2 w-full md:w-auto">
+            <button onclick="toggleBookmarkUI(this)" class="flex-1 md:flex-none justify-center px-4 py-2 bg-white dark:bg-dark-card border border-gray-200 dark:border-gray-700 rounded-xl text-sm font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-50 transition shadow-sm">
+                <i data-lucide="bookmark" class="w-4 h-4 mr-2 inline"></i> <span class="hidden sm:inline">Bookmark</span>
+            </button>
+            <button onclick="sendEmail('accept')" class="flex-1 md:flex-none justify-center px-4 py-2 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg transition flex items-center">
+                <i data-lucide="check-circle" class="w-4 h-4 mr-2"></i> Accept
+            </button>
+            <button onclick="sendEmail('reject')" class="flex-1 md:flex-none justify-center px-4 py-2 bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 rounded-xl text-sm font-bold shadow-sm transition flex items-center">
+                <i data-lucide="x-circle" class="w-4 h-4 mr-2"></i> Reject
+            </button>
+            <button onclick="closeCandidateModal()" class="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition ml-2">
+                <i data-lucide="x" class="w-6 h-6 text-gray-500"></i>
+            </button>
+        </div>
+    </div>
+
+    <div class="border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-dark-card sticky top-0 z-10">
+        <div class="flex overflow-x-auto no-scrollbar whitespace-nowrap px-4 md:px-8 gap-2">
+            <button onclick="switchTab('basic')" class="tab-btn active px-4 py-4 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500 transition-all flex items-center gap-2" data-target="basic">
+                <i data-lucide="user" class="w-4 h-4 mr-2 inline"></i> Basic Info
+            </button>
+            <button onclick="switchTab('strengths')" class="tab-btn px-4 py-4 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500 transition-all flex items-center gap-2" data-target="strengths">
+                <i data-lucide="target" class="w-4 h-4 mr-2 inline"></i> Strengths
+            </button>
+            <button onclick="switchTab('summary')" class="tab-btn px-4 py-4 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500 transition-all flex items-center gap-2" data-target="summary">
+                <i data-lucide="file-text" class="w-4 h-4 mr-2 inline"></i> Summary
+            </button>
+            <button onclick="switchTab('recommendation')" class="tab-btn px-4 py-4 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500 transition-all flex items-center gap-2" data-target="recommendation">
+                <i data-lucide="star" class="w-4 h-4 mr-2 inline"></i> Recommendation
+            </button>
+            <button onclick="switchTab('interview')" class="tab-btn px-4 py-4 text-sm font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500 transition-all flex items-center gap-2" data-target="interview">
+                <i data-lucide="help-circle" class="w-4 h-4 mr-2 inline"></i> Questions
+            </button>
+        </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50/50 dark:bg-dark-bg text-gray-800 dark:text-gray-200">
+        <div id="tab-basic" class="tab-content animate-fade-in">
+             <div class="bg-white dark:bg-dark-card rounded-2xl border border-gray-200 dark:border-gray-700 p-8 shadow-sm">
+                <h3 class="text-lg font-bold mb-6 text-gray-900 dark:text-white">Candidate Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-12">
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Full Name</p>
+                        <p id="info-name" class="text-lg font-semibold text-gray-900 dark:text-white">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Email Address</p>
+                        <p id="info-email" class="text-lg font-semibold text-gray-900 dark:text-white">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Phone Number</p>
+                        <p id="info-phone" class="text-lg font-semibold text-gray-900 dark:text-white">-</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-gray-400 uppercase font-bold tracking-wider mb-1">Original File</p>
+                        <p id="info-file" class="text-lg font-semibold text-gray-900 dark:text-white truncate">-</p>
+                    </div>
+                </div>
+                
+                <div class="mt-8 pt-8 border-t border-gray-100 dark:border-gray-700">
+                    <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-4">Extracted Metadata</h4>
+                    <div id="info-basic-parsed" class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                        </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="tab-strengths" class="tab-content hidden animate-fade-in">
+             <div class="space-y-8">
+                <div class="bg-blue-50 dark:bg-blue-900/10 rounded-2xl border border-blue-100 dark:border-blue-900/20 p-6">
+                    <h3 class="text-lg font-bold text-blue-700 dark:text-blue-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="plus-circle" class="w-5 h-5"></i> Strengths
+                    </h3>
+                    <div id="content-strengths" class="space-y-3"></div>
+                </div>
+
+                <div class="bg-orange-50 dark:bg-orange-900/10 rounded-2xl border border-orange-100 dark:border-orange-900/20 p-6">
+                    <h3 class="text-lg font-bold text-orange-700 dark:text-orange-400 mb-4 flex items-center gap-2">
+                        <i data-lucide="minus-circle" class="w-5 h-5"></i> Weaknesses
+                    </h3>
+                    <div id="content-weaknesses" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-summary" class="tab-content hidden animate-fade-in space-y-6">
+             <div class="bg-white dark:bg-dark-card p-6 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 border-l-4 border-blue-500 pl-3">
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white">HR Summary</h3>
+                </div>
+                <div id="content-summary" class="space-y-3 text-gray-600 dark:text-gray-300 leading-relaxed"></div>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card p-6 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <div class="flex items-center gap-2 mb-4 border-l-4 border-purple-500 pl-3">
+                    <h3 class="font-bold text-lg text-gray-900 dark:text-white">Justification</h3>
+                </div>
+                <div id="content-justification" class="space-y-3 text-gray-600 dark:text-gray-300 leading-relaxed"></div>
+            </div>
+        </div>
+
+        <div id="tab-recommendation" class="tab-content hidden animate-fade-in space-y-6">
+             <div id="rec-why-select" class="bg-green-50 dark:bg-green-900/10 p-6 rounded-2xl border border-green-100 dark:border-green-900/20">
+                <h4 class="font-bold text-green-800 dark:text-green-400 mb-2">Why Select This Candidate</h4>
+                <div class="content text-sm text-green-900 dark:text-green-200 leading-relaxed"></div>
+            </div>
+
+            <div id="rec-not-suitable" class="bg-red-50 dark:bg-red-900/10 p-6 rounded-2xl border border-red-100 dark:border-red-900/20">
+                <h4 class="font-bold text-red-800 dark:text-red-400 mb-2">Why This Candidate Not Suitable</h4>
+                <div class="content text-sm text-red-900 dark:text-red-200 leading-relaxed"></div>
+            </div>
+
+            <div id="rec-potential" class="bg-yellow-50 dark:bg-yellow-900/10 p-6 rounded-2xl border border-yellow-100 dark:border-yellow-900/20">
+                <h4 class="font-bold text-yellow-800 dark:text-yellow-400 mb-2">Additional Future Potential</h4>
+                <div class="content text-sm text-yellow-900 dark:text-yellow-200 leading-relaxed"></div>
+            </div>
+        </div>
+
+        <div id="tab-interview" class="tab-content hidden animate-fade-in">
+             <div class="bg-white dark:bg-dark-card p-8 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-sm">
+                <h3 class="font-bold text-lg mb-6 flex items-center gap-2"><i data-lucide="message-square" class="w-5 h-5 text-primary"></i> Suggested Interview Questions</h3>
+                <div id="content-questions" class="space-y-4"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>
+
+<div id="comparison-modal" class="fixed inset-0 bg-black/80 z-[60] hidden flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white dark:bg-dark-card w-full max-w-7xl h-[90vh] rounded-2xl flex flex-col overflow-hidden shadow-2xl border border-gray-200 dark:border-gray-700">
+        
+        <div class="p-4 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-dark-bg shrink-0">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-xl text-gray-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="scale" class="text-primary"></i> Side-by-Side Comparison
+                </h3>
+                <button onclick="closeComparisonModal()" class="p-2 hover:bg-gray-200 dark:hover:bg-gray-700 rounded-full transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="bg-white dark:bg-dark-card p-1 rounded-xl border border-gray-200 dark:border-gray-700 shadow-sm flex gap-2 items-center max-w-3xl mx-auto ring-1 ring-gray-100 dark:ring-gray-800">
+                <div class="p-2 bg-primary/10 rounded-lg text-primary">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <input type="text" id="comp-chat-input" 
+                       placeholder="Ask AI to compare them (e.g., 'Who is better at Cloud Security?', 'Compare their leadership experience')" 
+                       class="flex-1 bg-transparent border-none outline-none text-sm p-2 text-gray-700 dark:text-white"
+                       onkeydown="if(event.key === 'Enter') sendComparisonChat()">
+                <button onclick="sendComparisonChat()" id="btn-comp-chat" class="bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded-lg text-sm font-bold transition-all">
+                    Ask
+                </button>
+            </div>
+
+            <div id="comp-chat-response" class="hidden mt-3 max-w-3xl mx-auto bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800 p-4 rounded-xl flex gap-3 animate-fade-in">
+                <i data-lucide="bot" class="w-5 h-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5"></i>
+                <p id="comp-chat-text" class="text-sm text-gray-800 dark:text-gray-200 leading-relaxed"></p>
+            </div>
+        </div>
+
+        <div class="flex-1 grid grid-cols-2 divide-x divide-gray-200 dark:divide-gray-700 overflow-y-auto bg-white dark:bg-dark-card">
+            <div id="comp-col-1" class="p-8 space-y-8"></div>
+            <div id="comp-col-2" class="p-8 space-y-8 bg-gray-50/30 dark:bg-dark-bg/30"></div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Tab Styling */
+    .tab-btn.active {
+        color: #F97316; /* Orange-500 */
+        border-bottom-color: #F97316;
+    }
+    
+    /* Clean Bullet Items */
+    .clean-item {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+    .clean-item .bullet {
+        margin-top: 6px;
+        min-width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background-color: #CBD5E1; /* Slate-300 */
+    }
+    .clean-item.blue .bullet { background-color: #3B82F6; }
+    .clean-item.orange .bullet { background-color: #F97316; }
+    
+    .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; opacity: 0; transform: translateY(5px); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+
+{% endblock %}

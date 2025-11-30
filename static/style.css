@@ -1,0 +1,98 @@
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+.dark ::-webkit-scrollbar-thumb { background: #475569; }
+
+/* Animations mimicking Framer Motion */
+.fade-in-up { animation: fadeInUp 0.5s ease-out forwards; opacity: 0; transform: translateY(20px); }
+.fade-in { animation: fadeIn 0.3s ease-out forwards; opacity: 0; }
+.scale-in { animation: scaleIn 0.3s ease-out forwards; transform: scale(0.9); opacity: 0; }
+
+@keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { to { opacity: 1; } }
+@keyframes scaleIn { to { opacity: 1; transform: scale(1); } }
+
+/* Loading Spinner */
+.loader { border: 3px solid #f3f3f3; border-top: 3px solid #FF6B00; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Glassmorphism */
+.glass { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(12px); }
+.dark .glass { background: rgba(30, 33, 43, 0.9); }
+
+/* ... keep your existing styles ... */
+
+/* =========================================
+   1. BASE ICON STYLES (Pending State) 
+   ========================================= */
+.proc-step .proc-icon {
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: white;
+    border: 4px solid #e5e7eb; /* Grey-200 for future steps */
+    color: #9ca3af; /* Grey-400 text */
+    z-index: 20;
+    position: relative;
+}
+
+/* =========================================
+   2. ACTIVE STATE (The Orange Ring)
+   Matches the "Working" step in your images
+   ========================================= */
+.proc-step.active .proc-icon {
+    background-color: white !important;
+    border-color: #FF6B00 !important; /* Bright Orange */
+    color: #FF6B00 !important;
+    transform: scale(1.25); /* Pop effect */
+    box-shadow: 0 0 0 5px rgba(255, 107, 0, 0.1); /* Subtle orange glow */
+}
+
+/* Force the inner icon (SVG) to be Orange */
+.proc-step.active .proc-icon i,
+.proc-step.active .proc-icon svg {
+    color: #FF6B00 !important;
+    stroke: #FF6B00 !important;
+}
+
+/* Make label Orange */
+.proc-step.active .proc-label {
+    color: #FF6B00 !important;
+    font-weight: 800;
+}
+
+/* Show the "Working" spinner text */
+.proc-step.active .proc-spinner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* =========================================
+   3. COMPLETED STATE (The Green Fill)
+   Matches the "Done" steps in your images
+   ========================================= */
+.proc-step.completed .proc-icon {
+    background-color: #10B981 !important; /* Emerald Green */
+    border-color: #10B981 !important;
+    color: white !important;
+    transform: scale(1.0); /* Reset scale */
+}
+
+/* Force inner icon to be White */
+.proc-step.completed .proc-icon i,
+.proc-step.completed .proc-icon svg {
+    color: white !important;
+    stroke: white !important;
+}
+
+/* Make label Green */
+.proc-step.completed .proc-label {
+    color: #10B981 !important;
+    font-weight: 700;
+}
+
+/* Hide spinner for completed steps */
+.proc-step.completed .proc-spinner {
+    opacity: 0;
+}

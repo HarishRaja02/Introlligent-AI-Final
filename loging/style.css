@@ -1,0 +1,34 @@
+/* Active Step Styling */
+.proc-step.active .proc-icon {
+    transform: scale(1.15);
+    border-color: #FF6B00; /* Primary Orange */
+    box-shadow: 0 0 15px rgba(255, 107, 0, 0.2);
+}
+
+.proc-step.active .proc-icon i {
+    color: #FF6B00;
+}
+
+.proc-step.active .proc-label {
+    color: #0F172A; /* Dark Text */
+}
+
+/* Spinner Animation for Active Step */
+.proc-step.active .proc-spinner {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Completed Step Styling */
+.proc-step.completed .proc-icon {
+    background-color: #10B981; /* Success Green */
+    border-color: #10B981;
+}
+
+.proc-step.completed .proc-icon i {
+    color: white;
+}
+
+.proc-step.completed .proc-label {
+    color: #10B981;
+}
